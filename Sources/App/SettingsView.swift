@@ -461,6 +461,10 @@ struct LiveprogTab: View {
             open(selected)
         }
         .onChange(of: selected) { _, name in open(name) }
+        // The panel's parameter controls saved this script: show it, unless there are unsaved edits here.
+        .onReceive(NotificationCenter.default.publisher(for: .liveprogScriptChanged)) { note in
+            if (note.object as? URL)?.standardizedFileURL == url(selected).standardizedFileURL, text == saved { open(selected) }
+        }
     }
 
     private func url(_ name: String) -> URL { library.folder(.liveprog).appendingPathComponent(name) }
@@ -475,6 +479,7 @@ struct LiveprogTab: View {
         do {
             try text.write(to: url(selected), atomically: true, encoding: .utf8)
             saved = text
+            NotificationCenter.default.post(name: .liveprogScriptChanged, object: url(selected))
         } catch { controller.notify("Could not save \(selected): \(error.localizedDescription)", isError: true) }
     }
 

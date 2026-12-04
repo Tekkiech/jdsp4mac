@@ -7,6 +7,7 @@
 //   jdspconf export-rootless <conf> <out.tar> [liveprog.eel]
 //   jdspconf import-rootless <in.tar> <out.conf>
 //   jdspconf import-android <james.dsp.headset.xml> <out.conf>
+//   jdspconf liveprog-params <script.eel> [name=value]   list a script's parameters, or print it with one set
 //   jdspconf seed <bundled folder> <library root>   copy bundled files the library has not had yet
 //   jdspconf render <preset> <in.wav> [out.wav] [--library dir]
 //                                     build the DSP exactly as the app does and run a file through it
@@ -78,6 +79,23 @@ case "import-rootless", "import-android":
         for n in imported.notes { print("note: \(n)") }
     } catch {
         fail("\(error)")
+    }
+case "liveprog-params":
+    guard args.count == 2 || args.count == 3, let text = try? String(contentsOfFile: args[1], encoding: .utf8) else {
+        fail("liveprog-params <script.eel> [name=value]")
+    }
+    let params = LiveprogParams.parse(text)
+    if args.count == 3 {
+        let pair = args[2].split(separator: "=", maxSplits: 1).map(String.init)
+        guard pair.count == 2, let value = Double(pair[1]), let param = params.first(where: { $0.name == pair[0] }),
+              let updated = LiveprogParams.setting(param, to: value, in: text) else { fail("cannot set \(args[2])") }
+        print(updated, terminator: "")
+    } else {
+        for p in params {
+            let value = p.value.map { LiveprogParams.format($0, decimals: p.decimals) } ?? "-"
+            let choices = p.choices.isEmpty ? "" : " {" + p.choices.joined(separator: ",") + "}"
+            print("\(p.name)\tvalue \(value)\tdefault \(p.defaultValue.map { String($0) } ?? "-")\t\(p.range.lowerBound)...\(p.range.upperBound) step \(p.step.map { String($0) } ?? "-")\(choices)\t\(p.label)")
+        }
     }
 case "seed":
     guard args.count == 3 else { fail("seed <bundled folder> <library root>") }

@@ -211,7 +211,7 @@ struct EffectList: View {
         } detail: {
             BandEditor(gains: companderBands,
                        frequencies: Bands.parse(s.companderResponse, count: 7, defaults: Bands.companderFrequencies).frequencies,
-                       range: -1.2...1.2, format: { String(format: "%+.1f", $0) })
+                       range: -1.2...1.2, resolution: 0.05, format: { String(format: "%+.2f", $0) })
             ValueSlider(title: "Time constant", value: b(\.companderTimeConstant), range: 0.22...0.3, step: 0.01,
                         format: { String(format: "%.2f s", $0) })
             LabeledPicker(title: "Granularity", selection: b(\.companderGranularity)) {
@@ -314,7 +314,8 @@ struct EffectList: View {
         row("liveprog", "Liveprog", "chevron.left.forwardslash.chevron.right", b(\.liveprogEnable)) {
             LibraryFileMenu(kind: .liveprog, file: b(\.liveprogFile))
         } detail: {
-            Text("EEL2 scripts, compatible with JamesDSP. Edit a script in Settings; saving it reloads it.")
+            LiveprogParamsView(file: s.liveprogFile, controller: controller)
+            Text("EEL2 scripts, compatible with JamesDSP. Settings above are saved into the script. Edit it in Settings; saving reloads it.")
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Edit Script…") { openSettings("liveprog") }.controlSize(.small)

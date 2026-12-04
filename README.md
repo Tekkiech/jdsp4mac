@@ -50,7 +50,9 @@ The panel works from the keyboard too. ↑ and ↓ move between effects, ← and
 
 In Settings › General you can record global shortcuts that turn effects on or off and switch to the next or previous preset from any app. None are set until you record them.
 
-Boosting EQ bands can push loud music into the limiter. Turn on **Automatic headroom** on the Output row and jdsp4mac lowers the output by the equalizer's highest boost, up to 15 dB, less any cut your post gain already makes. Double-click an EQ band to reset it to 0.
+Boosting EQ bands can push loud music into the limiter. Turn on **Automatic headroom** on the Output row and jdsp4mac lowers the output by the equalizer's highest boost, up to 15 dB, less any cut your post gain already makes. Drag an EQ band up or down to set it, and hold Option for fine steps. Double-click a band to reset it to 0.
+
+Liveprog scripts that declare settings in their header, such as `bass:2<0,10,1>Bass`, get sliders and menus in the Liveprog row, the way RootlessJamesDSP shows them. A change is saved into the script file and reloads it. 24 of the bundled scripts have them.
 
 The Output row also has a **Balance** slider for headphones or hearing that lean to one side. It lowers the opposite channel, stays set when you change presets, and turns off with the rest of the effects.
 
